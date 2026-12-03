@@ -408,8 +408,9 @@ jobs:
                   await page.locator('#use').tap();
                   await page.locator('#notice').filter({hasText:'Flood Watch Three'}).waitFor();
                   await page.evaluate(()=>window.__poseWatch('ring'));
-                  await page.locator('#hint').filter({hasText:'Grapple the flood-watch service ring'}).waitFor();
+                  // Grapple reaches beyond the short-range Use prompt.
                   await page.locator('#grapple').tap();
+                  await page.locator('#notice').filter({hasText:'Service ring attached'}).waitFor();
                   await page.waitForFunction(()=>window.__watchLanded());
                   await page.locator('#grapple').tap();
                   await useWatch('winch','Crank the flood-watch bridge winch');
