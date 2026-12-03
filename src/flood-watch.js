@@ -85,6 +85,10 @@ export class FloodWatch {
     this.joint.configureMotorPosition(angle,4000,360);
     this.winch=station(m,0,new T.Vector3(x-.18,deck+.08,-14),
       'Crank the flood-watch bridge winch',()=>this.crank(),{color:0x9b703e}).point;
+    const rampTop=T.MathUtils.lerp(this.entry.y,deck,13/14);
+    const standBottom=deck+.025;
+    m.staticBox([.38,standBottom-rampTop,.34],
+      [this.winch.x,(standBottom+rampTop)/2,-14],0x5d5040);
     part(scene,[.08,.30,.07],[this.winch.x-.25,this.winch.y+.15,this.winch.z],0xc0a064,.012);
     this.table=m.staticBox([.95,.10,.58],[25,deck+.78,-5.75],0x70533a);
     for(const dx of [-.34,.34])for(const dz of [-.17,.17]){
