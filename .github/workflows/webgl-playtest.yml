@@ -178,6 +178,30 @@ jobs:
                       };
                       window.__memorialStopped=()=>founders.atMemorial&&
                         founders.bellBase.z-founders.bellSpectators[0].root.position.z>8;
+                      window.__poseWatch=stop=>{
+                        const points={
+                          dispatch:distress.dispatch,west:distress.west,east:distress.east,
+                          june:townDiner.counterPoint,winch:floodWatch.winch,ring:floodWatch.ring,
+                          log:floodWatch.logPoint
+                        };
+                        if(stop==='dispatch')rescue.stage=4;
+                        const point=points[stop];
+                        let x=point.x,z=point.z+1.45,y=height(x,z)+.87;
+                        if(stop==='winch'){x=22;z=-15.7;y=10.40;}
+                        if(stop==='ring'){x=24.4;z=-11;y=height(x,z)+.90;}
+                        if(stop==='log'){x=25;z=-6.95;y=10.40;}
+                        if(stop==='june')y=townDiner.counterPoint.y-.12;
+                        const aim=point.clone().sub(new T.Vector3(x,y+.58,z));
+                        walker.teleport([x,y,z]);
+                        yaw=Math.atan2(-aim.x,-aim.z);
+                        pitch=Math.atan2(aim.y,Math.hypot(aim.x,aim.z));
+                        camera.position.set(x,y+.58,z);
+                        camera.rotation.set(pitch,yaw,0,'YXZ');
+                        camera.updateMatrixWorld(true);
+                      };
+                      window.__watchLanded=()=>walker.current.y>10.1;
+                      window.__watchBridgeOpen=()=>bag.records.has('watch-bridge-open');
+                      window.__watchCompared=()=>bag.records.has('watch-log-compared');
                       window.__poseStorm=stop=>{
                         const quest=floodedHouse;
                         const targets={
@@ -370,6 +394,36 @@ jobs:
                   await useStorm('june','Talk to June at the diner counter');
                   await page.locator('#notice').filter({hasText:'relief porch safe'}).waitFor();
                   console.log('touch storm-gate crawler, physical key, witness handoff and diner correction passed');
+                  const useWatch=async (stop,label)=>{
+                    await page.evaluate(point=>window.__poseWatch(point),stop);
+                    await page.locator('#hint').filter({hasText:label}).waitFor();
+                    await page.locator('#use').tap();
+                  };
+                  await useWatch('dispatch','Answer the moving distress call');
+                  await useWatch('west','Answer the west-bank relay');
+                  await tapTool('#mic-button');
+                  await page.evaluate(()=>window.__poseWatch('east'));
+                  await page.locator('#hint').filter({hasText:'Check the old survey relay'}).waitFor();
+                  await tapTool('#mic-button');
+                  await useWatch('june','Talk to June at the diner counter');
+                  await page.locator('#notice').filter({hasText:'west-bank voice was a copy'}).waitFor();
+                  await page.locator('#use').tap();
+                  await page.locator('#notice').filter({hasText:'Flood Watch Three'}).waitFor();
+                  await page.evaluate(()=>window.__poseWatch('ring'));
+                  await page.locator('#hint').filter({hasText:'Grapple the flood-watch service ring'}).waitFor();
+                  await page.locator('#grapple').tap();
+                  await page.waitForFunction(()=>window.__watchLanded());
+                  await page.locator('#grapple').tap();
+                  await useWatch('winch','Crank the flood-watch bridge winch');
+                  await page.waitForFunction(()=>window.__watchBridgeOpen());
+                  await capture(page,'flood-watch-bridge');
+                  await useWatch('log','Recover the flood-watch log');
+                  await page.locator('#notice').filter({hasText:'key check outstanding'}).waitFor();
+                  await capture(page,'flood-watch-room');
+                  await useWatch('june','Talk to June at the diner counter');
+                  await page.waitForFunction(()=>window.__watchCompared());
+                  console.log('touch Flood Watch Three relay samples, grapple landing, hinged bridge, log and ledger comparison passed');
+
                 }
                 assert.deepEqual(errors,[]);
                 console.log(name+' interaction checks passed');

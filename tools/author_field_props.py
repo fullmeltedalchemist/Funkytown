@@ -123,7 +123,69 @@ def author_storm_key():
     export("storm-gate-key.glb")
 
 
+def author_flood_watch():
+    reset()
+    timber = material("Watch station faded cedar", (.32,.26,.18), roughness=.91)
+    roof = material("Watch station standing seam zinc", (.24,.31,.28), .42,.7)
+    iron = material("Watch station fittings", (.12,.17,.16), .66,.48)
+    paper = material("Watch station enamel sign", (.79,.68,.43), roughness=.7)
+    box("Floor",(0,0,-.09),(3.2,3.4,.18),timber,.018)
+    box("COL_floor",(0,0,-.09),(3.2,3.4,.18),iron,0)
+    for x in (-1.52,1.52):
+        box("Side wall",(x,0,1.21),(.16,3.4,2.42),timber,.016)
+        box("COL_side",(x,0,1.21),(.16,3.4,2.42),iron,0)
+        for y in (-1.4,-.7,0,.7,1.4):
+            box("Wall batten",(x*1.061,y,1.21),(.035,.055,2.42),timber,.004)
+    box("Back wall",(0,1.62,1.21),(3.04,.16,2.42),timber,.016)
+    box("COL_back",(0,1.62,1.21),(3.04,.16,2.42),iron,0)
+    for x in (-1.09,1.09):
+        box("Front beside doorway",(x,-1.62,1.21),(.86,.16,2.42),timber,.012)
+        box("COL_front",(x,-1.62,1.21),(.86,.16,2.42),iron,0)
+    box("Door header",(0,-1.62,2.30),(1.34,.16,.24),timber,.015)
+    box("COL_header",(0,-1.62,2.30),(1.34,.16,.24),iron,0)
+    box("Roof deck",(0,0,2.5),(3.56,3.72,.16),roof,.025)
+    box("COL_roof",(0,0,2.5),(3.56,3.72,.16),iron,0)
+    for x in (-1.45,-.96,-.48,0,.48,.96,1.45):
+        box("Raised roof seam",(x,0,2.60),(.035,3.72,.05),roof,.009)
+    box("Enamel watch plate",(.99,-1.735,1.48),(.62,.05,.43),paper,.018)
+    bpy.ops.object.text_add(location=(.99,-1.767,1.34),rotation=(pi/2,0,0))
+    title=bpy.context.object
+    title.data.body="W3"
+    title.data.align_x="CENTER"
+    title.data.size=.30
+    title.data.extrude=.002
+    bpy.ops.object.convert(target="MESH")
+    finish(bpy.context.object,"Watch Three lettering",iron)
+    export("flood-watch-station.glb")
+
+    reset()
+    cover = material("Watch log waxed olive cloth", (.20,.25,.16), roughness=.87)
+    pages = material("Watch log paper block", (.71,.65,.47), roughness=.97)
+    brass = material("Watch log brass corner guards", (.45,.32,.13), .6,.47)
+    ink = material("Watch log ink", (.07,.10,.065), roughness=.9)
+    box("Lower cover",(0,0,.015),(.34,.43,.024),cover,.012)
+    box("Bound paper",(0,0,.039),(.31,.405,.029),pages,.008)
+    box("Upper cover",(0,0,.062),(.34,.43,.023),cover,.012)
+    box("Cloth spine",(-.159,0,.04),(.035,.43,.07),cover,.012)
+    for x in (-.14,.14):
+        for y in (-.19,.19):
+            box("Brass corner",(x,y,.078),(.045,.047,.012),brass,.006)
+    bpy.ops.object.text_add(location=(0,.06,.078))
+    title=bpy.context.object
+    title.data.body="WATCH 3"
+    title.data.align_x="CENTER"
+    title.data.size=.045
+    title.data.extrude=.001
+    bpy.ops.object.convert(target="MESH")
+    finish(bpy.context.object,"Watch log title",brass)
+    export("flood-watch-log.glb")
+
+
 # A targeted export leaves existing checked-in GLBs untouched.
+if sys.argv[-2:] == ["--", "flood-watch"]:
+    author_flood_watch()
+    sys.exit(0)
+
 if sys.argv[-2:] == ["--", "storm-key"]:
     author_storm_key()
     sys.exit(0)
@@ -634,3 +696,5 @@ bpy.ops.export_scene.gltf(filepath=str(OUT / "villager-fieldworker.glb"),export_
 author_diner_mug()
 
 author_storm_key()
+
+author_flood_watch()

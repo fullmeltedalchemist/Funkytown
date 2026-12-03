@@ -8,6 +8,8 @@
     "underbrush": "./assets/bush.glb",
     "rocks": "./assets/rocks.glb",
     "receiver": "./assets/field-receiver.glb",
+    "watchStation": "./assets/flood-watch-station.glb",
+    "watchLog": "./assets/flood-watch-log.glb",
     "floodKey": "./assets/storm-gate-key.glb",
     "dinerMug": "./assets/diner-ceramic-mug.glb",
     "valve": "./assets/sluice-valve.glb",

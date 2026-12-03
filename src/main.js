@@ -1,3 +1,4 @@
+import {FloodWatch,nearFloodWatch} from './flood-watch.js';
 import {FloodedHouse} from './flooded-house.js';
 import {Bootprints} from './bootprints.js';
 import {supportCabin} from './cabin-supports.js';
@@ -85,7 +86,7 @@ function forest(pipeline,models){
     if(insideRescueCorridor(x,z,type==='rocks'?scale*.48:1.2))return;
     const yaw=rnd()*Math.PI*2;
     const padding=type==='rocks'?scale*.48:.8;
-    if(nearBoarTrail(x,z,padding)||nearStorehouseRelay(x,z,padding))return;
+    if(nearFloodWatch(x,z,padding)||nearBoarTrail(x,z,padding)||nearStorehouseRelay(x,z,padding))return;
     if(nearFairground(x,z,type==='rocks'?scale*.48:.8)||nearWorkshop(x,z,type==='rocks'?scale*.48:.8))return;
     grove[type].push({x,y:height(x,z)-sink,z,scale,yaw});
   }
@@ -382,6 +383,20 @@ async function boot(){
   resident.acceptName='Show the resident the cork key';
   resident.accept=item=>floodedHouse.identify(item);
   townDiner.floodReport=ending=>floodedHouse.compare(ending);
+  const floodWatch=new FloodWatch(mechanics,bag,pipeline,models,notice,()=>chapters.ending);
+  floodWatch.diner=townDiner.counterPoint;
+  floodWatch.resident=address.resident.root.position;
+  townDiner.watchReport=()=>floodWatch.brief()||floodWatch.compare();
+  const originalFamily=chapters.crossingFamily;
+  chapters.crossingFamily=()=>{
+    const message=originalFamily();
+    return message?message+floodWatch.aftermath():message;
+  };
+  const originalBroadcast=finale.crossingBroadcast;
+  finale.crossingBroadcast=()=>{
+    const message=originalBroadcast();
+    return message?message+floodWatch.aftermath():message;
+  };
   const activeCrawler=()=>floodedHouse.active?floodedHouse:storehouseRelay.active?storehouseRelay:workshop.active?workshop:null;
   const toggleCrawler=()=>activeCrawler()?.toggle()??(walker.current.distanceTo(floodedHouse.control)<4?
     floodedHouse.toggle():walker.current.distanceTo(storehouseRelay.control)<4?
@@ -496,6 +511,7 @@ async function boot(){
           notice(activeCrawler().step(move,STEP));
           salvage.tick(STEP);
           floodedHouse.tick();
+          floodWatch.tick();
           world.step(mechanics.events);
           mechanics.after();
           input.actions.clear();
@@ -575,6 +591,7 @@ async function boot(){
         founders.tick(STEP);
         millYard.tick(STEP);
         townDiner.tick(STEP);
+        floodWatch.tick();
         chapters.tick();
         extraction.tick(STEP);
         loopRoad.tick(STEP);
@@ -635,7 +652,7 @@ async function boot(){
     story.animate(now*.001);
     const objective=fordRescue.objective()??(rescue.stage<4&&!salvage.clock.running?rescue.objective():null)??
       loopRoad.objective()??floodedHouse.objective(address.resident.root.position,townDiner.counterPoint)??salvage.objective()??
-      address.objective()??founders.objective()??extraction.objective()??storehouseRelay.objective()??archiveWindow.objective()??wagonRecovery.objective()??baitCooler.objective()??distress.objective()??townDiner.objective()??crossingReport.objective()??aftermath.objective()??creekWildlife.objective()??chapters.objective()??
+      address.objective()??founders.objective()??extraction.objective()??storehouseRelay.objective()??archiveWindow.objective()??wagonRecovery.objective()??baitCooler.objective()??distress.objective()??floodWatch.objective()??townDiner.objective()??crossingReport.objective()??aftermath.objective()??creekWildlife.objective()??chapters.objective()??
       (rescue.showPractice?rescue.objective():null)??fieldProps.objective()??finale.objective()??rescue.objective();
     $('guide').textContent=activeCrawler()?.hint()??(objective?.text??story.guide(player));
     const waypoint=objective?objective.target:story.waypoint();

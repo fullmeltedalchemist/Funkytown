@@ -189,6 +189,8 @@ export class Diner {
   counterStory(){
     const distress=this.distressWitness?.();
     if(distress)return distress;
+    const watchReport=this.watchReport?.();
+    if(watchReport)return watchReport;
     const floodReport=this.floodReport?.(this.chapters.ending);
     if(floodReport)return floodReport;
     if(!this.chapters.ending){

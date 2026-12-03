@@ -194,6 +194,15 @@ A completed row below means its implementation and automated checks are in the r
 - [x] Add the Storm Gate investigation after Second Address, with a physical wagon winch route, a timed crawler route, a Blender-authored cork key, a resident handoff and a corrected diner ledger. Recover the key on another drain if it floods.
 - [ ] Finish the remaining diner art, verify the crowd along the full procession, and add follow-ups for villagers who still repeat earlier dialogue.
 
+### Flood Watch Three
+
+- [x] Extend the moving distress call into a watch-station lead after June compares the two relay samples.
+- [x] Add a raised crossing above the east creek, a physical hinged bridge with a winch and brake, and a grapple route to the watch-room landing.
+- [x] Load the cedar watch room and bound log through the Blender GLB pipeline. Exclude forest props from the access route and support the raised deck on terrain.
+- [x] Recover the last watch log, compare it with June’s corrected Storm Gate ledger, and preserve the finding in the Field Bag.
+- [x] Include Watch Three in later open-arch radio check-ins and a family copy after sealing the arch.
+- [ ] Complete a continuous rendered route from the original distress call through both station approaches and both ending follow-ups.
+
 ### Verification
 
 - [x] Hosted Chromium with software WebGL reaches the fresh-save objective on desktop and touch. The positioned desktop fixture starts the Submerged Street drain and resolves the ford rescue at the high-bank tow stand.

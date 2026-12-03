@@ -2788,3 +2788,90 @@ test('Storm Gate has a physical winch route, a recoverable crawler route and a w
     assert.equal(restored.objective(),null);
   });
 });
+
+test('Flood Watch Three lowers a physical bridge, admits the player, and corroborates both endings',async t=>{
+  const {FloodWatch,watchCompared}=await import('../src/flood-watch.js');
+  const {Mechanics}=await import('../src/mechanics.js');
+  const {Walker,STEP}=await import('../src/walker.js');
+  const {AssetPipeline}=await import('../src/assets.js');
+  const {makeTerrain,height}=await import('../src/terrain.js');
+  await R.init();
+  const world=new R.World({x:0,y:-9.81,z:0});
+  t.after(()=>world.free());
+  const scene=new T.Scene(),walker=new Walker(world,[22,height(22,-27)+.91,-27]);
+  const m=new Mechanics(world,walker,scene,new T.Scene());
+  makeTerrain(scene,world,{floor:null,normal:null});
+  const pipeline=new AssetPipeline(scene,world);
+  const models={};
+  for(const [key,file] of [['watchStation','flood-watch-station'],['watchLog','flood-watch-log'],['lantern','camp-lantern']]){
+    const bytes=await readFile(new URL('../assets/'+file+'.glb',import.meta.url));
+    models[key]=(await pipeline.loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
+  }
+  const records=new Map();
+  const bag={records,record:(key,name,description)=>records.set(key,{name,description})};
+  const messages=[];
+  let ending='';
+  const watch=new FloodWatch(m,bag,pipeline,models,message=>messages.push(message),()=>ending);
+  const camera=new T.PerspectiveCamera();
+  const aim=point=>{
+    camera.position.copy(walker.current).add(new T.Vector3(0,.58,0));
+    camera.lookAt(point);
+    camera.updateMatrixWorld(true);
+  };
+  const step=(move={x:0,z:0})=>{
+    walker.step(move,0,m.events);
+    m.after();watch.tick();
+  };
+  assert.equal(watch.brief(),'');
+  assert.match(watch.crank(),/compare both relay samples/);
+  records.set('distress-resolved',{});
+  assert.match(watch.brief(),/two relay bearings/);
+  assert.ok(watch.objective());
+  const approach=[24.4,height(24.4,-11)+.90,-11];
+  walker.teleport(approach);
+  world.step(m.events);
+  aim(watch.ring);
+  assert.match(m.grapple(camera),/Service ring attached/);
+  assert.ok(m.anchor.y>watch.ledge.y+1);
+  for(let i=0;i<180&&walker.current.y<10.2;i++){
+    walker.step({x:0,z:0,pull:m.anchor},0,m.events);m.after();watch.tick();
+  }
+  assert.ok(walker.current.y>10.1,'the grapple must lift the player to the service landing');
+  m.anchor=null;
+  walker.teleport([22,height(22,-27)+.91,-27]);
+  for(let i=0;i<240&&walker.current.z<-15.3;i++)step({x:0,z:-1});
+  assert.ok(walker.current.y>9.8,'the ramp must reach the winch landing '+walker.current.toArray());
+  aim(watch.winch);
+  assert.match(m.use(camera),/feeds out cable/);
+  for(let i=0;i<600&&!records.has('watch-bridge-open');i++)step();
+  assert.ok(records.has('watch-bridge-open'),'bridge angle '+watch.angle()+' '+JSON.stringify(watch.bridgeBody.translation()));
+  assert.match(messages.at(-1),/crossing is open/);
+  for(let i=0;i<420&&walker.current.z<14.5;i++)step({x:0,z:-1});
+  assert.ok(walker.current.z>14,'the player must cross both the hinged and fixed bridge '+walker.current.toArray());
+  assert.ok(walker.current.y>9,'the route stays above the creek');
+  // Return from the north bank to the watch room through its ordinary doorway.
+  for(let i=0;i<400&&walker.current.z>-8.2;i++)step({x:0,z:1});
+  for(let i=0;i<120&&walker.current.x<25;i++)step({x:1,z:0});
+  for(let i=0;i<100&&walker.current.z<-6.8;i++)step({x:0,z:-1});
+  aim(watch.logPoint);
+  assert.match(m.use(camera),/Watch Three/,'pose '+walker.current.toArray()+' hit '+JSON.stringify(m.target(camera)));
+  assert.equal(watch.log.visible,false);
+  assert.equal(watch.compare(),'');
+  records.set('flood-house-filed',{});
+  assert.match(watch.compare(),/Two places/);
+  assert.ok(records.has(watchCompared));
+  ending='hold';
+  assert.match(watch.aftermath(),/Watch Three, high-bank porch/);
+  ending='seal';
+  assert.match(watch.aftermath(),/Cricket/);
+  assert.ok(records.has('watch-log-family-copy'));
+  const restored=new FloodWatch(m,bag,pipeline,models,()=>{},()=>ending);
+  assert.equal(restored.log.visible,false);
+  assert.equal(restored.started,true);
+  assert.ok(Math.abs(restored.angle())<.001);
+  assert.equal(restored.objective(),null);
+  assert.equal(watch.objective(),null);
+  const count=records.size;
+  watch.aftermath();
+  assert.equal(records.size,count);
+});

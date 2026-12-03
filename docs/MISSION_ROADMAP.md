@@ -137,3 +137,11 @@ The central question is who returned after the reservoir evacuation. People who 
 - [x] After filing Second Address, talk to the dry-house resident about the key Cal borrowed. Drain Submerged Street and visit the annex beside the low house.
 - [x] Winch the wedged timber toward the ramp or drive the crawler along the dry edge of the sump to the release. Recover the cork key from the shelf and deliver it to the resident. If the water takes it, drain the street again.
 - [x] Ask June to compare the resident’s identification with the relief-porch entry. The corrected ledger separates the low-house check from the safe-bank roll call, and June’s later dialogue reflects the arch choice.
+
+
+### Flood Watch Three
+
+- [x] Follow the two relay observations to June. She identifies Flood Watch Three and marks the east-bank station.
+- [x] Reach the watch room using the bridge winch or brass service ring. The winch lowers a hinged physical deck, creating a permanent raised foot route between the banks.
+- [x] Recover Watch Three’s last log and compare its separate relief-porch and low-house entries with June’s Storm Gate correction. Later radio and family dialogue carries the discovery into both arch choices.
+- [ ] Verify both approaches and their follow-up conversations in a continuous rendered playthrough.
