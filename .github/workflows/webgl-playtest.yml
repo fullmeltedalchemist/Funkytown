@@ -72,6 +72,12 @@ jobs:
               }finally{await fresh.close();}
               const page=await browser.newPage(options);
               const errors=[];
+              const kit=page.locator('#tool-panel');
+              const tapTool=async selector=>{
+                await page.getByRole('button',{name:'Tools',exact:true}).tap();
+                await kit.waitFor({state:'visible'});
+                await page.locator(selector).tap();
+                };
               page.on('pageerror',error=>errors.push(error.message));
               try{
                 if(name==='desktop'){
@@ -257,14 +263,6 @@ jobs:
                   await page.waitForFunction(()=>window.__gameAudio.state==='suspended');
                   await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
                   await page.waitForFunction(()=>window.__gameAudio.state==='running');
-                  const kit=page.locator('#tool-panel');
-                  await kit.waitFor({state:'hidden'});
-                  const tapTool=async selector=>{
-                    await page.getByRole('button',{name:'Tools',exact:true}).tap();
-                    await kit.waitFor({state:'visible'});
-                    await page.locator(selector).tap();
-                    await kit.waitFor({state:'hidden'});
-                  };
                   await tapTool('#lantern-button');
                   await page.getByText('Signal lantern deployed.',{exact:false}).waitFor();
                   await tapTool('#lantern-button');
