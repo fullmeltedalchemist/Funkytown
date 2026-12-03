@@ -1887,13 +1887,23 @@ test('the moving distress call saves tracking across reload and requires both re
     const pipeline=new AssetPipeline(scene,world);
     const receiver=new T.Group();
     const diner=new Diner(mechanics,chapters,bag,pipeline,{receiver,dinerMug:new T.Group()});
+    new MailRoute(mechanics,bag,pipeline,{receiver},{flood:0});
     const quest=new DistressCall(mechanics,pipeline,receiver,bag,diner,()=>ready,()=>{});
     const recorder=new FieldRecorder(mechanics,pipeline,receiver,bag,()=>{});
     const target=name=>[...mechanics.fixed.values()].find(tag=>tag.name===name);
-    return {world,quest,recorder,target};
+    return {world,mechanics,quest,recorder,target};
   };
   const first=create();
   try{
+    const camera=new T.PerspectiveCamera();
+    for(const name of ['Answer the moving distress call','Deliver to the caretaker']){
+      const [handle]=[...first.mechanics.fixed.entries()].find(([,tag])=>tag.name===name);
+      const point=new T.Vector3().copy(first.world.getCollider(handle).translation());
+      camera.position.copy(point).add(new T.Vector3(0,.55,1.45));
+      camera.lookAt(point);camera.updateMatrixWorld(true);
+      first.world.step(first.mechanics.events);
+      assert.equal(first.mechanics.target(camera)?.name,name);
+    }
     assert.match(first.quest.answer(),/Finish reconstructing/);
     ready=true;
     assert.match(first.quest.answer(),/West-bank relay/);

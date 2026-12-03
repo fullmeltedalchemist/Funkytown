@@ -196,7 +196,7 @@ A completed row below means its implementation and automated checks are in the r
 
 ### Flood Watch Three
 
-- [x] Extend the moving distress call into a watch-station lead after June compares the two relay samples.
+- [x] Extend the moving distress call into a watch-station lead after June compares the two relay samples. Move the camp radio clear of the caretaker’s mail drop so both interactions can be aimed at independently.
 - [x] Add a raised crossing above the east creek, a physical hinged bridge with a winch and brake, and a grapple route to the watch-room landing.
 - [x] Load the cedar watch room and bound log through the Blender GLB pipeline. Exclude forest props from the access route and support the raised deck on terrain.
 - [x] Recover the last watch log, compare it with June’s corrected Storm Gate ledger, and preserve the finding in the Field Bag.

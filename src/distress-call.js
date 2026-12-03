@@ -16,7 +16,7 @@ export class DistressCall {
       if(contact)mechanics.fixed.get(radio.collider.handle).contact=contact;
       return radio.point;
     };
-    this.dispatch=addRadio(groundPoint(cabinX-3.4,cabinZ+5.8),'Answer the moving distress call',()=>this.answer());
+    this.dispatch=addRadio(groundPoint(cabinX-5.2,cabinZ+6.6),'Answer the moving distress call',()=>this.answer());
     this.west=addRadio(groundPoint(-13.8,-12.2),'Answer the west-bank relay',()=>this.answerWest(),
       ()=>this.sample(false));
     this.east=addRadio(groundPoint(4.6,-11.8),'Check the old survey relay',()=>this.answerEast(),
