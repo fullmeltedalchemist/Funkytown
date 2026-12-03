@@ -201,6 +201,7 @@ A completed row below means its implementation and automated checks are in the r
 - [x] Load the cedar watch room and bound log through the Blender GLB pipeline. Exclude forest props from the access route and support the raised deck on terrain.
 - [x] Recover the last watch log, compare it with June’s corrected Storm Gate ledger, and preserve the finding in the Field Bag.
 - [x] Include Watch Three in later open-arch radio check-ins and a family copy after sealing the arch.
+- [x] Hosted Chromium touch emulation verifies relay samples, June's lead, the grapple landing, bridge lowering, log recovery and corrected-ledger comparison from set starting positions. GitHub Actions run 47022941730 passed; the full local suite passed 52 tests.
 - [ ] Complete a continuous rendered route from the original distress call through both station approaches and both ending follow-ups.
 
 ### Verification
